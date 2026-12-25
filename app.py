@@ -98,9 +98,9 @@ with st.expander("So funktioniert Paging", expanded=True):
     st.markdown(
         """
 1. **Der Speicher hat k Plätze.** Jede Anfrage nennt einen Artikel (eine Seite). Liegt er im Speicher, ist das ein Treffer und kostet nichts. Sonst ist es ein **Fehler**: Der Nachschub kostet 1, und ist der Speicher voll, muss eine Seite weichen.
-2. **Die Regel entscheidet, wer weicht:** **LRU** verdrängt die Seite, die am längsten nicht angefragt wurde, **FIFO** die, die am längsten im Speicher liegt, **LFU** die am seltensten angefragte, **Marking mit Zufall** eine zufällige unter den Seiten, die in dieser Phase noch nicht angefragt wurden.
+2. **Die Regel entscheidet, wer weicht:** **LRU** verdrängt die Seite, die am längsten nicht angefragt wurde, **FIFO** die, die am längsten im Speicher liegt, **LFU** die seit dem Laden am seltensten angefragte, **Marking mit Zufall** eine zufällige unter den Seiten, die in dieser Phase noch nicht angefragt wurden.
 3. **Das Optimum mit Vorwissen (Belady)** verdrängt die Seite, die am spätesten wieder gebraucht wird; es kennt die ganze Folge.
-4. **Die Garantie:** LRU und FIFO machen höchstens k-mal so viele Fehler wie das Optimum (bis auf eine Konstante), und keine feste Regel kann besser sein. Mit Zufall sinkt der Faktor auf die Größenordnung H_k (die harmonische Zahl, sie wächst wie ln k): Für das Marking mit Zufall ist 2·H_k garantiert, auf der zyklischen Folge messen wir etwa H_k.
+4. **Die Garantie:** LRU und FIFO machen höchstens k-mal so viele Fehler wie das Optimum (bis auf eine Konstante), und keine Regel ohne Zufall kann besser sein. Mit Zufall sinkt der Faktor auf die Größenordnung H_k (die harmonische Zahl, sie wächst wie ln k): Für das Marking mit Zufall ist 2·H_k garantiert, bei nur k + 1 Seiten sogar H_k; auf der zyklischen Folge messen wir etwa H_k.
 5. **Garantie ist nicht Erwartung:** auf welchen Folgen die Regeln wirklich nahe an ihre Garantie kommen und auf welchen sie weit darunter bleiben, zeigen die Experimente.
         """
     )
@@ -116,7 +116,7 @@ with st.sidebar:
     st.markdown("**Speicher und Bestand**")
     k = st.slider("Plätze k", *bounds("k_slider"), key="k_slider", help="So viele Artikel passen gleichzeitig in den Schnellzugriff.")
     n = st.slider("Aktiver Bestand N (Seiten)", *bounds("n_slider"), key="n_slider",
-                  help="Wie viele verschiedene Seiten die Folge regelmäßig anfragt (bei „Arbeitsmengen“: je Phase). N = k + 1 ist die schwierigste Größe.")
+                  help="Wie viele verschiedene Seiten die Folge regelmäßig anfragt (bei „Arbeitsmengen“: je Phase). Für den schlimmsten Fall von LRU und FIFO reicht schon N = k + 1.")
     st.markdown("**Anfragefolge**")
     folge = st.selectbox("Folge", C.FOLGEN, key="folge_select", help="Wie die Anfragen aufeinander folgen; die Regeln kennen die Folge nicht.")
     st.caption(C.FOLGEN_HILFE[folge])
@@ -180,7 +180,7 @@ st.markdown("---")
 st.subheader("🔬 Experiment 1: Die Folge, die gegen die Regel gebaut ist")
 rows_adv = _adversary()
 st.caption(
-    f"Zyklisch über k + 1 Seiten, {C.ADV_CYCLES} Durchläufe: Wer gerade weichen musste, wird als Nächstes gebraucht. Marking mit Zufall: Mittel über {C.ADV_RUNS} Läufe. "
+    f"Zyklisch über k + 1 Seiten, {C.ADV_CYCLES} Durchläufe: Bei LRU, FIFO und LFU wird die gerade verdrängte Seite als Nächstes gebraucht. Marking mit Zufall: Mittel über {C.ADV_RUNS} Läufe. "
     "Gestrichelt: die Garantie k, gepunktet 2·H_k und H_k."
 )
 st.plotly_chart(build_adversary(rows_adv), width="stretch", key="adversary_chart")
@@ -241,7 +241,7 @@ st.markdown(
 |---|---|---|
 | **Alle Seiten sind gleich groß und jeder Fehler kostet 1** | Mit Seitengrößen oder unterschiedlichen Nachschubkosten ist es ein anderes Problem; nicht modelliert. | – |
 | **Ein Fehler kostet überall gleich viel** | Müssen Fahrzeuge zu Anfragen fahren, kostet jeder Fehler eine Wegstrecke; aus der Auswahl wird eine Wegewahl im Netz. | k-Server |
-| **Die Folge ist ganz unbekannt** | Ein Wissen über die kommenden Anfragen, auch ein unsicheres, lässt sich nutzen; Experiment 2 zeigt, wie unterschiedlich die Regeln auf gleichen Folgen sind. | Vorhersagen |
+| **Die Folge ist ganz unbekannt** | Wissen über die kommenden Anfragen könnte eine Regel nutzen; das ist hier nicht gebaut. | Vorhersagen |
 | **Ein einziger Speicher** | Mehrere Stufen, Vorabladen und Schreibzugriffe fehlen. | – |
 | **Die Folgen sind erfunden** | Zipf, Arbeitsmengen und Schleife sind Modelle, keine Messung echter Anfragen. | – |
 """
@@ -254,7 +254,7 @@ with st.expander("⚠️ Annahmen, Grenzen und bekannte Probleme"):
 
 **Grenzen.** Die Demo ist nur an erfundenen Folgen geprüft. „Marking mit Zufall“ ist im Ergebnis das Mittel über {C.MARKING_RUNS} Läufe und rauscht leicht; in Experiment 2 ist es ein einzelner Lauf je Seed. Die Quotienten in Experiment 1 und 3 hängen an der Länge der Folge (endliche Länge, Anlaufphase mit k Fehlern): sie nähern sich der Garantie von unten, wenn die Folge länger wird.
 
-**Bekannte Probleme und Unsicherheiten.** Mit einem Bestand N ≤ k fehlen nur die ersten Anfragen jeder Seite, dann sind alle Regeln gleich gut. Bei LFU entscheidet bei Gleichstand die am längsten nicht angefragte Seite; andere Gleichstandsregeln geben andere Zahlen. Die Belady-Anomalie ist selten (Experiment 4 nennt die Häufigkeit in Zufallsfolgen).
+**Bekannte Probleme und Unsicherheiten.** Fragt die Folge insgesamt höchstens k verschiedene Seiten an (bei N ≤ k gilt das für „zyklisch“, „gleichverteilt“ und „Zipf“, nicht für die anderen drei), fehlt jede Seite nur beim ersten Mal, und alle Regeln sind gleich gut. Bei LFU entscheidet bei Gleichstand die am längsten nicht angefragte Seite; andere Gleichstandsregeln geben andere Zahlen. Die Belady-Anomalie ist selten (Experiment 4 nennt die Häufigkeit in Zufallsfolgen).
         """
     )
 
@@ -276,13 +276,13 @@ with st.expander("📐 Mathematische Formulierung"):
 
 **Wettbewerbsverhältnis.** $A$ ist $c$-kompetitiv, wenn $f_A(\sigma) \le c \cdot f_{\mathrm{OPT}}(\sigma) + b$ für alle $\sigma$ mit einer Konstanten $b$ gilt.
 
-**Deterministisch.** LRU und FIFO sind $k$-kompetitiv, und kein deterministisches Verfahren ist besser als $k$. LFU ist für kein $c$ kompetitiv. Die schwierigste Folge für LRU und FIFO ist die zyklische über $k+1$ Seiten: jede Anfrage ist ein Fehler, das Optimum verdrängt nur etwa jede $k$-te.
+**Deterministisch.** LRU und FIFO sind $k$-kompetitiv, und kein deterministisches Verfahren ist besser als $k$. LFU ist für kein $c$ kompetitiv. Eine schlimmste Folge für LRU und FIFO ist die zyklische über $k+1$ Seiten: jede Anfrage ist ein Fehler, das Optimum macht nach dem Anlauf nur bei jeder $k$-ten einen.
 
-**Zufall.** Das Marking mit Zufall ist $2H_k$-kompetitiv im Mittel, und kein Zufallsverfahren ist besser als $H_k$. Die untere Schranke zeigt die gleichverteilte Folge über $k+1$ Seiten: Jede Regel fehlt dort bei jeder Anfrage mit der Wahrscheinlichkeit $1/(k+1)$, weil genau eine Seite im Speicher fehlt; das Optimum macht, weil es die Folge kennt, in der Messung etwa $H_k$-mal weniger Fehler.
+**Zufall.** Gegen Folgen, die die Zufallswürfe nicht kennen, ist das Marking mit Zufall im Mittel $2H_k$-kompetitiv (bei nur $k+1$ Seiten $H_k$-kompetitiv), und kein Zufallsverfahren ist besser als $H_k$. Veranschaulichen lässt sich diese untere Schranke an der gleichverteilten Folge über $k+1$ Seiten (Fiat u. a. beweisen sie mit einer gezielt gebauten Folge): Jede Regel ohne Vorwissen fehlt dort bei vollem Speicher bei jeder Anfrage mit Wahrscheinlichkeit $1/(k+1)$, weil genau eine Seite nicht im Speicher liegt; das Optimum macht, weil es die Folge kennt, in der Messung etwa $H_k$-mal weniger Fehler.
 
 **Mehr Platz.** Hat LRU $k$ Plätze und das Optimum nur $h \le k$, so gilt $f_{\mathrm{LRU}}^{(k)}(\sigma) \le \tfrac{k}{k-h+1}\, f_{\mathrm{OPT}}^{(h)}(\sigma) + h$; auf der zyklischen Folge wird die Zahl bis auf die Anlaufphase erreicht.
 
-**Literatur (nicht nachgebaut, nicht im Volltext eingesehen, außer wo angegeben).** A. Fiat, R. M. Karp, M. Luby, L. A. McGeoch, D. D. Sleator, N. E. Young: *Competitive Paging Algorithms* (arXiv cs/0205038): $2H_k$ für das Marking mit Zufall, untere Schranke $H_k$, $k$ für LRU und FIFO (als Auszug bestätigt). D. D. Sleator, R. E. Tarjan (1985) für $k$ und die Platz-Erweiterung, L. A. Belady (1966) für das Optimum und die Anomalie: aus dem Gedächtnis zitiert. Hier belegt sind die Zahlen durch vollständiges Durchrechnen der Folgen.
+**Literatur.** D. D. Sleator, R. E. Tarjan: *Amortized Efficiency of List Update and Paging Rules*, Communications of the ACM 28(2), 1985: keine Regel ohne Zufall ist besser als $k$ (Satz 5), die Schranke $\tfrac{k}{k-h+1}$ für LRU und FIFO (Satz 6), LFU ohne solche Schranke. A. Fiat, R. M. Karp, M. Luby, L. A. McGeoch, D. D. Sleator, N. E. Young: *Competitive Paging Algorithms* (arXiv cs/0205038): $2H_k$ für das Marking mit Zufall (Satz 1), $H_k$ bei $k+1$ Seiten (Satz 2), untere Schranke $H_k$ (Folgerung 5). Das Optimum (L. A. Belady 1966) und die Anomalie (Belady, Nelson und Shedler 1969) sind nicht im Original gelesen, sondern zitiert nach Sleator und Tarjan sowie R. H. und A. C. Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*, Kapitel 22. Die Zahlen der Demo stammen aus dem Durchrechnen der Folgen.
         """
     )
 

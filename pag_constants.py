@@ -17,7 +17,7 @@ VERFAHREN_HILFE = {
 FOLGEN = ("zyklisch", "gleichverteilt", "Zipf", "Arbeitsmengen", "Schleife mit Fremdzugriffen", "Scan mit heißen Seiten")
 DEFAULT_FOLGE = "zyklisch"
 FOLGEN_HILFE = {
-    "zyklisch": "Die N Seiten werden der Reihe nach angefragt, immer wieder. Mit N = k + 1 die schlimmste Folge für LRU und FIFO.",
+    "zyklisch": "Die N Seiten werden der Reihe nach angefragt, immer wieder. Mit N = k + 1 eine schlimmste Folge für LRU und FIFO.",
     "gleichverteilt": "Jede Anfrage wählt eine der N Seiten gleichwahrscheinlich. Mit N = k + 1 die Folge der unteren Schranke.",
     "Zipf": "Stabile Beliebtheit: Seite i wird mit Gewicht 1/i^0,8 angefragt (wenige Renner, viele Exoten).",
     "Arbeitsmengen": "Wechselndes Sortiment: je 300 Anfragen dreht sich alles um N zufällig gewählte Seiten aus einem Bestand von 50 N.",
@@ -66,7 +66,7 @@ PRESETS = {
 PRESET_HELP = {
     "Gegner: zyklisch über k + 1": "Acht Plätze, neun Seiten der Reihe nach: LRU und FIFO fehlen bei jeder Anfrage, das Optimum nur bei jeder achten.",
     "Mini-Instanz von Hand (k = 2)": "Zwei Plätze, drei Seiten, sechs Anfragen a b c a b c: LRU macht sechs Fehler, das Optimum vier. Zum Nachrechnen.",
-    "Zufalls-Gegner: gleichverteilt über k + 1": "Jede Anfrage trifft zufällig eine von neun Seiten: kein Verfahren, auch nicht mit Zufall, liegt dauerhaft unter dem Faktor H_k.",
+    "Zufalls-Gegner: gleichverteilt über k + 1": "Jede Anfrage trifft zufällig eine von neun Seiten: auf solchen Folgen liegt im Mittel kein Verfahren, auch nicht mit Zufall, dauerhaft unter dem Faktor H_k.",
     "Zipf: stabile Beliebtheit": "Wenige Renner, viele Exoten, die Beliebtheit bleibt: LFU gewinnt hier, obwohl es keine Garantie hat.",
     "Arbeitsmengen: Sortiment wechselt": "Das Sortiment wechselt alle 300 Anfragen: LFU hält alte Renner fest und verliert um ein Vielfaches.",
     "Schleife mit Fremdzugriffen": "Eine Tour über zwölf Seiten bei sechzehn Plätzen, jede Anfrage mit 10 % Wahrscheinlichkeit fremd: FIFO bricht ein, LRU nicht.",

@@ -2,11 +2,13 @@
 
 Feste Seeds und Längen wie in den Presets und Experimenten der App; Rundung wie in der README (zwei oder drei Nachkommastellen)."""
 
+import numpy as np
 import pytest
 
 import pag_algorithm as A
 import pag_constants as C
 import pag_evaluation as ev
+from pag_scenario import make_sequence
 
 
 def _preset(name):
@@ -124,3 +126,50 @@ def test_belady_anomaly():
     freq = ev.anomalie_haeufigkeit()
     assert freq["FIFO"] == pytest.approx(0.55, abs=1e-9) and freq["LFU"] == pytest.approx(0.30, abs=1e-9) and freq["LRU"] == 0.0
     assert C.ANOMALY_TRIALS == 2000
+
+
+# --- Streuungen und Mittel, die die README nennt -----------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("k,n,folge,expected", [(8, 200, "Zipf", (1.38, 1.399, 1.185, 1.386)), (8, 10, "Arbeitsmengen", (2.123, 2.079, 8.085, 2.113)),
+                                                 (16, 12, "Schleife mit Fremdzugriffen", (1.254, 2.913, 1.053, 1.696))])
+def test_five_seed_means_of_the_preset_sequences(k, n, folge, expected):
+    row = next(r for r in ev.typisch_rows(k, n) if r["Folge"] == folge)
+    assert [row[r] for r in ev.REGELN] == pytest.approx(list(expected), abs=1e-3)
+
+
+def test_marking_noise_over_thirty_repetitions_is_in_the_second_decimal():
+    """README: Standardabweichung über 30 Wiederholungen 0,005 bis 0,017 (kleinstes und größtes k)."""
+    sds = []
+    for k in (2, 32):
+        seq = make_sequence("zyklisch", k + 1, C.ADV_CYCLES * (k + 1), 0)
+        opt = sum(A.run_belady(seq, k))
+        sds.append(float(np.std([A.marking_mean(seq, k, s, C.ADV_RUNS) / opt for s in range(100, 130)], ddof=1)))
+    assert [round(s, 3) for s in sds] == [0.005, 0.017]
+
+
+def test_spread_of_the_uniform_sequence_between_seeds():
+    """README: LRU, FIFO und LFU streuen um 3 bis 4,5 % (200 Folgen der Länge 5000, k = 8, neun Seiten)."""
+    ratios = []
+    for seed in range(200):
+        seq = make_sequence("gleichverteilt", 9, 5000, seed)
+        opt = sum(A.run_belady(seq, 8))
+        ratios.append([sum(f(seq, 8)) / opt for f in (A.run_lru, A.run_fifo, A.run_lfu)])
+    rel = 100 * np.std(ratios, axis=0, ddof=1) / np.mean(ratios, axis=0)
+    assert [round(float(x), 1) for x in rel] == [2.9, 4.0, 4.5]
+
+
+def test_long_uniform_sequence_is_close_to_h_k():
+    seq = make_sequence("gleichverteilt", 9, 400000, C.DEFAULT_SEED)
+    opt = sum(A.run_belady(seq, 8))
+    ratios = [sum(f(seq, 8)) / opt for f in (A.run_lru, A.run_fifo, A.run_lfu)] + [A.marking_mean(seq, 8, C.DEFAULT_SEED, 3) / opt]
+    assert max(abs(q / A.harmonic(8) - 1) for q in ratios) <= 0.008
+
+
+def test_at_most_k_different_pages_means_only_first_requests_fail_but_n_at_most_k_is_not_enough():
+    """README und App: bei N <= k gleich gut nur, wenn die Folge insgesamt höchstens k Seiten anfragt."""
+    for folge in C.FOLGEN:
+        seq = make_sequence(folge, 8, 5000, C.DEFAULT_SEED)
+        faults = {sum(f(seq, 8)) for f in (A.run_lru, A.run_fifo, A.run_lfu, A.run_belady)}
+        assert (faults == {len(set(seq))}) == (folge in ("zyklisch", "gleichverteilt", "Zipf"))
+        assert (len(set(seq)) <= 8) == (folge in ("zyklisch", "gleichverteilt", "Zipf"))
