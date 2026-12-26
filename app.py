@@ -94,6 +94,17 @@ Weiter unten: die **Kernfrage**, vier Experimente (**Gegner-Folge**, **typische 
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/paging-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Speicher hat weniger Plätze, als es Dinge gibt. Wird etwas gebraucht, das nicht darin liegt, muss man es holen, und etwas anderes muss weichen. Die Schwierigkeit: Man entscheidet, ohne die nächsten Anfragen zu kennen. Gemessen wird jede Regel an jemandem, der die ganze Folge im Voraus weiß. Eine **feste** Regel kann man gezielt hereinlegen, indem man immer das verlangt, was sie gerade weggeräumt hat. Eine Regel, die sich merkt, was in der laufenden Runde gebraucht wurde, und unter dem Übrigen **lost**, lässt sich so nicht sicher vorhersehen. Mehr Platz hilft ebenfalls. Welche Regel auf gewöhnlichen Folgen gut ist, hängt davon ab, wie sich die Gewohnheiten ändern. Die Demo rechnet mit erfundenen Folgen.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/paging-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert Paging", expanded=True):
     st.markdown(
         """
@@ -261,6 +272,26 @@ with st.expander("⚠️ Annahmen, Grenzen und bekannte Probleme"):
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/paging-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind $k$ Plätze und eine Folge von Anfragen $\sigma$; eine Regel kennt nur die bisherigen Anfragen. Gesucht ist, wie viel mehr Fehler $f_A(\sigma)$ die Regel $A$ macht als das Optimum mit Vorwissen $f_{\mathrm{OPT}}(\sigma)$.
+
+| Symbol | Bedeutung |
+|---|---|
+| $k$ | Zahl der Plätze im Speicher |
+| $\sigma$ | Folge der Anfragen (Seiten) |
+| $f_A(\sigma)$ | Fehler (nötige Nachschübe) der Regel $A$ |
+| $f_{\mathrm{OPT}}(\sigma)$ | Fehler des Optimums, das die ganze Folge kennt |
+| $c$ | Faktor, um den die Regel höchstens schlechter ist |
+| $b$ | Konstante, die nicht von der Folge abhängt |
+| $H_k$ | harmonische Zahl $1 + \tfrac12 + \dots + \tfrac1k$ |
+| $h$ | Plätze des Optimums beim Vergleich mit weniger Platz |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/paging-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Lesehilfe.** Gegeben sind $k$ Plätze und eine Anfragefolge $\sigma = (p_1, \dots, p_L)$; die Regel kennt nur die bisherigen Anfragen. Gesucht ist, wie viel mehr Fehler sie macht als das Optimum mit Vorwissen.
